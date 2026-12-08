@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Próxima lectura</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+/* Librería de barrio: cartel verde con lomos sobre un estante de madera, papel kraft de fondo, etiquetas de estante, cartelitos manuscritos del librero y sellos redondos para la nota. */
+:root {
+  --bg: #E4DCC8;
+  --surface: #F3EEE0;
+  --fg: #251B14;
+  --muted: #66584B;
+  --line: #C6B999;
+  --accent: #7B1E2B;
+  --accent-fg: #F7EDE0;
+  --accent-soft: #DACDAE;
+  --sign: #1E3B2F;
+  --sign-fg: #E8DEC8;
+  --brass: #D6B056;
+  --plank: #4E3220;
+  --note: #F2E3A0;
+  --note-fg: #3A2E10;
+  --sticker: #E2BC58;
+  --sticker-fg: #2A2008;
+  --shadow: 0 1px 0 #C6B999, 0 10px 18px -12px rgba(50, 30, 10, .45);
+  --warn: #7A4F00;
+  --danger: #A3321F;
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --font-text: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Script", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131B17;
+    --surface: #1D2823;
+    --fg: #EBE2D0;
+    --muted: #A9A08C;
+    --line: #34443B;
+    --accent: #D4A94A;
+    --accent-fg: #1B1608;
+    --accent-soft: #2A3A31;
+    --sign: #0F2A20;
+    --sign-fg: #E8DEC8;
+    --brass: #D8B45A;
+    --plank: #3A2616;
+    --note: #4A3F1C;
+    --note-fg: #F3E7B8;
+    --sticker: #D8B45A;
+    --sticker-fg: #1B1608;
+    --shadow: 0 1px 0 #34443B, 0 10px 18px -12px rgba(0, 0, 0, .7);
+    --warn: #E0B25A;
+    --danger: #F08A78;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131B17;
+  --surface: #1D2823;
+  --fg: #EBE2D0;
+  --muted: #A9A08C;
+  --line: #34443B;
+  --accent: #D4A94A;
+  --accent-fg: #1B1608;
+  --accent-soft: #2A3A31;
+  --sign: #0F2A20;
+  --sign-fg: #E8DEC8;
+  --brass: #D8B45A;
+  --plank: #3A2616;
+  --note: #4A3F1C;
+  --note-fg: #F3E7B8;
+  --sticker: #D8B45A;
+  --sticker-fg: #1B1608;
+  --shadow: 0 1px 0 #34443B, 0 10px 18px -12px rgba(0, 0, 0, .7);
+  --warn: #E0B25A;
+  --danger: #F08A78;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 24px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { text-wrap: balance; margin: 0; }
+
+.sign { background: var(--sign); color: var(--sign-fg); padding: 14px 14px 0; border-bottom: 10px solid var(--plank); }
+.sign-text { border: 1px solid var(--brass); padding: 20px 20px 22px; }
+.sign h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--brass);
+}
+.lede { margin: 12px 0 0; max-width: 56ch; font-size: 0.95rem; color: var(--sign-fg); }
+.spines { height: 56px; margin-top: 16px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='56' viewBox='0 0 150 56' shape-rendering='crispEdges'%3E%3Crect x='0' y='12' width='14' height='44' fill='%238C2F39' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='0' y='18' width='14' height='2' fill='%23E3C46E'/%3E%3Crect x='14' y='4' width='10' height='52' fill='%23C9A24B' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='24' y='18' width='16' height='38' fill='%232F6B70' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='24' y='24' width='16' height='2' fill='%23E3C46E'/%3E%3Crect x='40' y='8' width='12' height='48' fill='%23E6DCC6' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='52' y='14' width='18' height='42' fill='%235E3B6B' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='70' y='2' width='11' height='54' fill='%23B5532F' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='81' y='20' width='15' height='36' fill='%233A4F7A' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='81' y='26' width='15' height='2' fill='%23E3C46E'/%3E%3Crect x='96' y='6' width='13' height='50' fill='%236F7F3A' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='109' y='12' width='17' height='44' fill='%237A2A2A' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='109' y='18' width='17' height='2' fill='%23E3C46E'/%3E%3Crect x='126' y='16' width='12' height='40' fill='%23D8C48E' stroke='%23000' stroke-opacity='.25'/%3E%3Crect x='138' y='4' width='12' height='52' fill='%23355E4E' stroke='%23000' stroke-opacity='.25'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: left bottom; }
+
+.tabs { display: flex; gap: 6px; border-bottom: 3px solid var(--plank); }
+.tab {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  color: var(--muted);
+  padding: 10px 16px;
+  margin-bottom: -3px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--sticker);
+  color: var(--sticker-fg);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 8px;
+}
+.panel { display: grid; gap: 24px; }
+
+form { display: grid; gap: 22px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+legend, .label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0;
+  margin-bottom: 2px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 2px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  transition: background-color .12s, border-color .12s;
+}
+.chip:hover span { border-color: var(--accent); }
+.chip input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 500;
+}
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.two > * { min-width: 0; }
+@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+
+textarea, input[type="text"], input[type="password"], select {
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+textarea { min-height: 76px; resize: vertical; }
+textarea:focus-visible, input[type="text"]:focus-visible, input[type="password"]:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; }
+.count { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--muted); }
+.count select { width: auto; padding: 8px 10px; }
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 11px 20px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+button.ghost { background: transparent; color: var(--accent); }
+button.small { padding: 6px 12px; font-size: 0.88rem; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.notice {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 12px 14px;
+  background: var(--surface);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.notice.err { border-color: var(--danger); color: var(--danger); }
+
+#results, #wish-items { display: grid; gap: 22px; }
+#status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; margin: 0; }
+.ficha {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px 16px;
+  display: grid;
+  gap: 8px;
+}
+.ficha.leido { opacity: .85; padding: 12px 16px; gap: 4px; }
+.ficha.leido h2 { font-size: 1.1rem; }
+.ficha h2 { font-family: var(--font-text); font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
+.titlebtn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.titlebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.chev {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  margin-top: -4px;
+}
+.titlebtn[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-top: 4px; }
+.sinopsis { border-left: 2px solid var(--accent); padding-left: 12px; }
+.link { font-size: 0.88rem; color: var(--accent); align-self: center; padding: 6px 4px; }
+.meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.tag.bet { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.ficha p { margin: 0; }
+.ojo { font-size: 0.9rem; color: var(--warn); }
+
+.sticker {
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--sticker);
+  color: var(--sticker-fg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+  transform: rotate(8deg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .2), inset 0 0 0 3px rgba(255, 255, 255, .28);
+}
+.sticker-star { font-size: 0.8rem; }
+.sticker b { font-family: var(--font-display); font-size: 1.55rem; font-weight: 400; }
+.sticker small { font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 3px; max-width: 54px; }
+.ficha.has-sticker h2, .ficha.has-sticker .meta { padding-right: 76px; }
+
+.talker {
+  position: relative;
+  background: var(--note);
+  color: var(--note-fg);
+  padding: 18px 16px 12px;
+  margin: 12px 2px 2px;
+  transform: rotate(-0.7deg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12), 0 8px 14px -10px rgba(0, 0, 0, .5);
+}
+.talker::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 60px;
+  height: 16px;
+  background: rgba(255, 255, 255, .45);
+  transform: translateX(-50%) rotate(2deg);
+}
+.talker-h { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: .75; }
+.talker p { margin: 4px 0 0; font-family: var(--font-hand); font-size: 1.3rem; line-height: 1.25; }
+
+.ref-banner { border: 1px dashed var(--accent); border-radius: 3px; background: var(--surface); padding: 10px 14px; }
+.ref-title { margin: 0; font-family: var(--font-text); font-weight: 700; overflow-wrap: anywhere; }
+.code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.code-row input { flex: 1 1 200px; width: auto; }
+.io-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.after { display: flex; flex-wrap: wrap; gap: 10px; }
+.sub { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+.empty { border: 1px dashed var(--line); border-radius: 3px; padding: 22px 20px; color: var(--muted); }
+.empty p { margin: 0; max-width: 56ch; }
+details.add { border: 1px solid var(--line); border-radius: 3px; background: var(--surface); padding: 12px 14px; }
+details.add summary { cursor: pointer; font-weight: 600; }
+details.add summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.add form { margin-top: 14px; gap: 14px; }
+details.read > summary { cursor: pointer; padding: 6px 0; }
+details.read > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.read[open] > summary { margin-bottom: 10px; }
+.read-list { display: grid; gap: 10px; }
+.foot { font-size: 0.85rem; color: var(--muted); border-top: 3px double var(--line); padding-top: 16px; margin: 0; max-width: 64ch; }
+@media (prefers-reduced-motion: reduce) { .chip span { transition: none; } }
+.head { display: flex; gap: 14px; align-items: flex-start; }
+.head-main { display: grid; gap: 8px; min-width: 0; flex: 1; }
+.cover { flex: none; width: 66px; height: 99px; object-fit: cover; border: 1px solid var(--line); border-radius: 2px; background: var(--accent-soft); box-shadow: 2px 3px 0 rgba(0, 0, 0, .18); }
+.ficha.leido .cover { width: 44px; height: 66px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="sign">
+    <div class="sign-text">
+      <h1>Próxima lectura</h1>
+      <p class="lede">Elegí qué buscás y la página consulta el catálogo de Google Books. Cada búsqueda es independiente: solo usa tus filtros y tu lista de leídos, nada de charlas anteriores.</p>
+    </div>
+    <div class="spines" aria-hidden="true"></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" class="tab" role="tab" id="tab-buscar" aria-selected="true" aria-controls="panel-buscar">Buscar</button>
+    <button type="button" class="tab" role="tab" id="tab-lista" aria-selected="false" aria-controls="panel-lista">Mi lista<span class="badge" id="badge" hidden>0</span></button>
+  </div>
+
+  <section class="panel" id="panel-buscar" role="tabpanel" aria-labelledby="tab-buscar">
+    <form id="form" autocomplete="off">
+      <fieldset><legend>Género o tipo de texto (hasta 5)</legend><div class="chips" id="g-genero"></div></fieldset>
+      <div class="two">
+        <fieldset><legend>Idioma</legend><div class="chips" id="g-idioma"></div></fieldset>
+        <fieldset><legend>Extensión</legend><div class="chips" id="g-ext"></div></fieldset>
+      </div>
+      <div class="two">
+        <fieldset><legend>Año de la edición</legend><div class="chips" id="g-epoca"></div></fieldset>
+        <fieldset><legend>Qué tan conocidos</legend><div class="chips" id="g-fama"></div></fieldset>
+      </div>
+
+      <div class="two">
+        <div>
+          <label class="label" for="tema">Tema o palabras clave</label>
+          <input type="text" id="tema" maxlength="120" placeholder="Ej.: dictadura, isla, detective, viaje">
+          <p class="hint" style="margin-top:6px">Mejor palabras sueltas que frases. Se buscan en el título y en la descripción.</p>
+        </div>
+        <div>
+          <label class="label" for="autor">Autor o autora (opcional)</label>
+          <input type="text" id="autor" maxlength="120" placeholder="Ej.: Mario Levrero">
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <label class="label" for="excluir">Libros que ya leíste o no querés</label>
+          <textarea id="excluir" placeholder="Un título por línea o separados por coma"></textarea>
+          <p class="hint" id="read-hint" style="margin-top:6px" hidden></p>
+        </div>
+        <div>
+          <label class="label" for="gusto">Parecidos a un libro (opcional)</label>
+          <input type="text" id="gusto" maxlength="160" placeholder="Título y autor">
+          <p class="hint" style="margin-top:6px">Si lo completás, se buscan libros de la misma categoría del catálogo y los filtros de género, tema y autor no se aplican.</p>
+        </div>
+      </div>
+      <fieldset><legend>Extras</legend><div class="chips" id="g-extra"></div></fieldset>
+
+      <div class="actions">
+        <label class="count" for="cantidad">Cantidad
+          <select id="cantidad"><option>3</option><option selected>5</option><option>8</option></select>
+        </label>
+        <button type="submit" id="go">Buscar</button>
+        <button type="button" id="stop" class="ghost" hidden>Detener</button>
+        <button type="button" id="reset" class="ghost">Limpiar</button>
+      </div>
+    </form>
+
+    <section aria-live="polite">
+      <p id="status"></p>
+      <div id="notice" class="notice" hidden></div>
+      <div class="ref-banner" id="ref-banner" hidden>
+        <p class="ref-title" id="ref-title"></p>
+        <p class="hint" style="margin-top:4px">El catálogo no mide gustos: "parecido" quiere decir que comparte la categoría del libro de referencia. Se aplican idioma, extensión, año, qué tan conocidos y exclusiones. Para volver a la búsqueda normal, tocá "Buscar".</p>
+      </div>
+      <p class="hint" id="syn-hint" hidden>Tocá el título de un libro para ver su sinopsis.</p>
+      <div id="results"></div>
+      <div class="after" id="after" hidden>
+        <button type="button" id="more" class="ghost">Ver más resultados</button>
+        <button type="button" id="copy" class="ghost">Copiar lista</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="panel" id="panel-lista" role="tabpanel" aria-labelledby="tab-lista" hidden>
+    <div id="list-notice" class="notice" hidden></div>
+    <div class="io-row">
+      <button type="button" class="ghost small" id="export-btn">Exportar mi lista</button>
+      <button type="button" class="ghost small" id="import-btn">Importar lista</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+    <details class="add" id="add-box">
+      <summary>Agregar un libro a mano</summary>
+      <form id="add-form" autocomplete="off">
+        <div class="two">
+          <div>
+            <label class="label" for="add-titulo">Título</label>
+            <input type="text" id="add-titulo" maxlength="200" required>
+          </div>
+          <div>
+            <label class="label" for="add-autor">Autor o autora</label>
+            <input type="text" id="add-autor" maxlength="200">
+          </div>
+        </div>
+        <div class="actions"><button type="submit" class="small">Agregar a mi lista</button></div>
+      </form>
+    </details>
+    <div id="wish-items"></div>
+    <p class="hint" id="list-hint">Tu lista se guarda en este navegador. Si cambiás de dispositivo o borrás los datos del sitio, se pierde: usá "Exportar mi lista" para tener una copia. Tocá el título de un libro para ver su sinopsis.</p>
+  </section>
+
+  <p class="foot">Los datos (portada, sinopsis, año, páginas y puntuación) vienen del catálogo público de Google Books y pueden faltar o estar mal cargados; el año y las páginas son los de la edición, no los de la obra original. La puntuación es el promedio de los lectores de Google Books, que suele tener pocos votos: el enlace "Ver en Goodreads" abre la búsqueda en Goodreads. Cada búsqueda se envía a Google. Tu lista queda solo en tu navegador.</p>
+</main>
+
+<script>
+(function () {
+  var API = 'https://www.googleapis.com/books/v1/volumes';
+  var FIELDS = 'items(id,volumeInfo(title,authors,publishedDate,pageCount,categories,averageRating,ratingsCount,description,imageLinks,language,infoLink,canonicalVolumeLink))';
+
+  // [nombre que ve la persona, categoría del catálogo]
+  var GENEROS = [
+    ['Novela', 'Fiction'], ['Cuento', 'Short Stories'], ['Policial o negro', 'Mystery & Detective'],
+    ['Ciencia ficción', 'Science Fiction'], ['Fantasía', 'Fantasy'], ['Terror o gótico', 'Horror'],
+    ['Novela histórica', 'Historical Fiction'], ['Ensayo', 'Essays'], ['Poesía', 'Poetry'], ['Teatro', 'Drama'],
+    ['Memorias o biografía', 'Biography & Autobiography'], ['Crónica periodística', 'Journalism'],
+    ['Novela gráfica', 'Comics & Graphic Novels'], ['Divulgación científica', 'Science'], ['Juvenil', 'Young Adult Fiction']
+  ];
+  var IDIOMAS = ['Español', 'Inglés', 'Cualquiera'];
+  var LANG = { 'Español': 'es', 'Inglés': 'en', 'Cualquiera': '' };
+  var EXT = ['Cualquiera', 'Breve (hasta 200 págs.)', 'Media (200 a 400)', 'Larga (más de 400)'];
+  var EPOCA = ['Cualquiera', 'Antes de 2000', 'Desde 2000', 'Desde 2015'];
+  var FAMA = ['Mezcla', 'Los más conocidos', 'Joyas poco conocidas'];
+  var EXTRA = ['Solo con sinopsis', 'Solo con portada', 'Variar el orden (al azar)', 'No repetir lo que ya tengo para leer'];
+  var MAX_GENEROS = 5;
+
+  function fill(id, name, labels, type, checked) {
+    var box = document.getElementById(id);
+    labels.forEach(function (txt, i) {
+      var lab = document.createElement('label');
+      lab.className = 'chip';
+      var inp = document.createElement('input');
+      inp.type = type;
+      inp.name = name;
+      inp.value = txt;
+      if (checked.indexOf(i) !== -1) { inp.checked = true; inp.defaultChecked = true; }
+      var sp = document.createElement('span');
+      sp.textContent = txt;
+      lab.appendChild(inp);
+      lab.appendChild(sp);
+      box.appendChild(lab);
+    });
+  }
+  fill('g-genero', 'genero', GENEROS.map(function (g) { return g[0]; }), 'checkbox', []);
+  fill('g-idioma', 'idioma', IDIOMAS, 'radio', [0]);
+  fill('g-ext', 'ext', EXT, 'radio', [0]);
+  fill('g-epoca', 'epoca', EPOCA, 'radio', [0]);
+  fill('g-fama', 'fama', FAMA, 'radio', [0]);
+  fill('g-extra', 'extra', EXTRA, 'checkbox', [0]);
+
+  var form = document.getElementById('form');
+  var goBtn = document.getElementById('go');
+  var stopBtn = document.getElementById('stop');
+  var resetBtn = document.getElementById('reset');
+  var moreBtn = document.getElementById('more');
+  var copyBtn = document.getElementById('copy');
+  var after = document.getElementById('after');
+  var synHint = document.getElementById('syn-hint');
+  var results = document.getElementById('results');
+  var statusEl = document.getElementById('status');
+  var notice = document.getElementById('notice');
+  var tabBuscar = document.getElementById('tab-buscar');
+  var tabLista = document.getElementById('tab-lista');
+  var panelBuscar = document.getElementById('panel-buscar');
+  var panelLista = document.getElementById('panel-lista');
+  var badge = document.getElementById('badge');
+  var wishBox = document.getElementById('wish-items');
+  var listNotice = document.getElementById('list-notice');
+  var addBox = document.getElementById('add-box');
+  var addForm = document.getElementById('add-form');
+  var readHint = document.getElementById('read-hint');
+
+  var currentRef = null; // libro de referencia de "algo parecido"
+  var plan = null;       // pedido en curso (foto del formulario al buscar)
+  var ctl = null;
+  var shown = [];
+  var saveBtns = [];
+
+  var items = [];
+  var STORE = 'proxima-lectura:lista:v1';
+  var readOpen = false;
+
+  function selectTab(which) {
+    var buscar = which === 'buscar';
+    tabBuscar.setAttribute('aria-selected', buscar ? 'true' : 'false');
+    tabLista.setAttribute('aria-selected', buscar ? 'false' : 'true');
+    panelBuscar.hidden = !buscar;
+    panelLista.hidden = buscar;
+  }
+  tabBuscar.addEventListener('click', function () { selectTab('buscar'); });
+  tabLista.addEventListener('click', function () { selectTab('lista'); });
+
+  function vals(name) {
+    return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; });
+  }
+  function one(name) { return vals(name)[0] || 'Cualquiera'; }
+  function text(id) { return document.getElementById(id).value.trim(); }
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function mainTitle(t) {
+    return norm(String(t || '').split(/[:(]/)[0]).replace(/^(el|la|los|las|un|una) /, '');
+  }
+  function keyOf(titulo, autor) { return norm(titulo) + '|' + norm(autor); }
+  function inList(b) {
+    var k = keyOf(b.titulo, b.autor);
+    return items.some(function (it) { return keyOf(it.titulo, it.autor) === k; });
+  }
+  function clip(s, n) { return String(s == null ? '' : s).slice(0, n); }
+  function tokens(s) { return norm(s).split(' ').filter(function (w) { return w.length >= 4; }); }
+  function sharesAuthor(a, b) {
+    var tb = tokens(b);
+    return tokens(a).some(function (w) { return tb.indexOf(w) !== -1; });
+  }
+  function has(arr, v) { return arr.indexOf(v) !== -1; }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+  function safeUrl(u) {
+    try {
+      var x = new URL(String(u).replace(/^http:/, 'https:'));
+      var h = x.hostname;
+      if (x.protocol === 'https:' && (/(^|\.)google\.[a-z.]+$/.test(h) || /(^|\.)googleusercontent\.com$/.test(h))) return x.href;
+    } catch (e) {}
+    return '';
+  }
+
+  // ---- Catálogo: Google Books ----
+  function plain(html) {
+    var s = String(html || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, ' ');
+    var d = new DOMParser().parseFromString(s, 'text/html');
+    return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function synopsis(html) {
+    var t = plain(html);
+    if (t.length <= 800) return t;
+    var cut = t.slice(0, 800);
+    var i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+    return i > 300 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, '') + '…';
+  }
+  function toBook(v, label) {
+    var i = v && v.volumeInfo;
+    if (!i || !i.title || !i.authors || !i.authors.length) return null;
+    var year = parseInt(String(i.publishedDate || '').slice(0, 4), 10);
+    var img = i.imageLinks && (i.imageLinks.thumbnail || i.imageLinks.smallThumbnail);
+    var rating = Number(i.averageRating);
+    return {
+      gid: String(v.id || ''),
+      titulo: clip(i.title, 200),
+      autor: clip(i.authors.slice(0, 2).join(', '), 200),
+      anio: isFinite(year) ? year : null,
+      paginas: i.pageCount > 0 ? i.pageCount : null,
+      genero: label || '',
+      sinopsis: synopsis(i.description),
+      nota: isFinite(rating) && rating >= 1 && rating <= 5 ? rating : null,
+      votos: i.ratingsCount > 0 ? i.ratingsCount : 0,
+      fuente: 'google',
+      tapa: img ? safeUrl(String(img).replace('&edge=curl', '')) : '',
+      enlace: safeUrl(i.infoLink || i.canonicalVolumeLink || ''),
+      cats: (i.categories || []).slice(0, 3).map(function (c) { return clip(c, 80); })
+    };
+  }
+
+  var ERRORS = {
+    network: 'No se pudo conectar con Google Books. Revisá la conexión y probá de nuevo.',
+    quota: 'Google Books limitó las consultas por ahora. Esperá un minuto y probá de nuevo.',
+    ref: 'No encontré ese libro en el catálogo, o el catálogo no lo tiene clasificado. Probá con el título y el autor completos.',
+    empty: 'No encontré libros con esos filtros. Probá sacar alguno (por ejemplo "solo con portada", la extensión o el año).',
+    nomore: 'No hay más resultados con estos filtros.',
+    nocriteria: 'Elegí al menos un género, un tema, un autor o un libro de referencia.'
+  };
+
+  // Una consulta al catálogo. Devuelve la lista de volúmenes de esa página.
+  async function gb(q, lang, start, signal) {
+    var url = API + '?q=' + encodeURIComponent(q) + '&printType=books&maxResults=40&startIndex=' + start +
+      (lang ? '&langRestrict=' + lang : '') + '&fields=' + encodeURIComponent(FIELDS);
+    var lc = new AbortController();
+    var timedOut = false;
+    var onAbort = function () { lc.abort(); };
+    if (signal) signal.addEventListener('abort', onAbort);
+    var timer = setTimeout(function () { timedOut = true; lc.abort(); }, 20000);
+    try {
+      var resp;
+      try {
+        resp = await fetch(url, { signal: lc.signal });
+      } catch (e) {
+        throw { code: signal && signal.aborted ? 'cancelled' : 'network', timedOut: timedOut };
+      }
+      if (resp.status === 429 || resp.status === 403) throw { code: 'quota' };
+      if (!resp.ok) throw { code: 'network' };
+      var d = await resp.json();
+      return Array.isArray(d.items) ? d.items : [];
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  // ---- Filtros del lado del cliente ----
+  var JUNK = /\b(resumen|resumido|gu[ií]a de (lectura|estudio)|an[aá]lisis de|study guide|summary of|sparknotes|cliffsnotes|workbook|cuaderno de|ejercicios|comentario de texto|trivia)\b/i;
+  function okExt(b, ext) {
+    if (ext === EXT[0]) return true;
+    var p = b.paginas;
+    if (!p) return false;
+    if (ext === EXT[1]) return p <= 200;
+    if (ext === EXT[2]) return p > 200 && p <= 400;
+    return p > 400;
+  }
+  function okEpoca(b, e) {
+    if (e === EPOCA[0]) return true;
+    var y = b.anio;
+    if (!y) return false;
+    if (e === EPOCA[1]) return y < 2000;
+    if (e === EPOCA[2]) return y >= 2000;
+    return y >= 2015;
+  }
+  function isExcluded(b, p) {
+    var t = mainTitle(b.titulo);
+    return p.excl.some(function (x) {
+      return x.t === t && (!x.a || !b.autor || sharesAuthor(x.a, b.autor));
+    });
+  }
+  function keep(b, p) {
+    if (JUNK.test(b.titulo)) return false;
+    var junkCat = b.cats.some(function (c) { return /study aids/i.test(c) || (!p.allowCritic && /literary criticism/i.test(c)); });
+    if (junkCat) return false;
+    if (p.needSyn && b.sinopsis.length < 80) return false;
+    if (p.needCover && !b.tapa) return false;
+    if (!okExt(b, p.ext) || !okEpoca(b, p.epoca)) return false;
+    if (isExcluded(b, p)) return false;
+    if (p.refT && mainTitle(b.titulo) === p.refT) return false;
+    if (p.refA && sharesAuthor(p.refA, b.autor)) return false;
+    var k = mainTitle(b.titulo);
+    if (p.seen[k]) return false;
+    return true;
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function tier(b, fama) {
+    var v = b.votos || 0;
+    if (fama === FAMA[2]) {
+      if (v > 0 && v <= 40 && b.nota >= 4) return 0;
+      if (v === 0) return 1;
+      return v <= 40 ? 2 : 3;
+    }
+    return 0;
+  }
+  function orderBatch(batch, p) {
+    if (p.shuffle) shuffle(batch);
+    if (p.fama === FAMA[1]) {
+      batch.sort(function (a, b) { return (b.votos || 0) - (a.votos || 0); });
+    } else if (p.fama === FAMA[2]) {
+      batch.sort(function (a, b) { return tier(a, p.fama) - tier(b, p.fama); });
+    }
+    return batch;
+  }
+
+  // Una ronda: una página por consulta, filtrada y ordenada, sumada al pozo de candidatos
+  async function fetchRound(p, signal) {
+    var active = p.queries.filter(function (q) { return !q.done; });
+    if (!active.length) return;
+    var res = await Promise.all(active.map(function (q) {
+      return gb(q.q, p.lang, q.start, signal).then(function (vs) { return { q: q, vs: vs }; });
+    }));
+    var lists = [];
+    res.forEach(function (r) {
+      r.q.start += 40;
+      if (r.vs.length < 40) r.q.done = true;
+      var l = [];
+      r.vs.forEach(function (v) {
+        var b = toBook(v, r.q.label);
+        if (b && keep(b, p)) { p.seen[mainTitle(b.titulo)] = true; l.push(b); }
+      });
+      lists.push(l);
+    });
+    var merged = [];
+    for (var i = 0, more = true; more; i++) {
+      more = false;
+      lists.forEach(function (l) { if (i < l.length) { merged.push(l[i]); more = true; } });
+    }
+    p.pool = p.pool.concat(orderBatch(merged, p));
+  }
+
+  // Para "algo parecido": busca el libro de referencia y saca sus categorías
+  function catTerms(cats) {
+    var out = [];
+    cats.forEach(function (c) {
+      var segs = String(c).split('/').map(function (s) { return s.trim(); }).filter(function (s) { return s && norm(s) !== 'general'; });
+      if (segs.length && out.indexOf(segs[segs.length - 1]) === -1) out.push(segs[segs.length - 1]);
+    });
+    out.sort(function (a, b) { return (a === 'Fiction' ? 1 : 0) - (b === 'Fiction' ? 1 : 0); });
+    return out.slice(0, 2);
+  }
+  async function resolveRef(ref, signal) {
+    var cats = ref.cats && ref.cats.length ? ref.cats : null;
+    if (cats) return { titulo: ref.titulo, autor: ref.autor, cats: cats };
+    var q = ref.exact
+      ? 'intitle:"' + ref.titulo.replace(/"/g, '') + '"' + (ref.autor ? ' inauthor:"' + ref.autor.split(',')[0].replace(/"/g, '') + '"' : '')
+      : ref.titulo;
+    var vs = await gb(q, '', 0, signal);
+    for (var i = 0; i < vs.length; i++) {
+      var b = toBook(vs[i], '');
+      if (b && b.cats.length) return { titulo: b.titulo, autor: b.autor, cats: b.cats };
+    }
+    return null;
+  }
+
+  function readPlan(refInfo) {
+    var extras = vals('extra');
+    var excl = [];
+    text('excluir').split(/[\n,;]+/).forEach(function (s) {
+      var t = mainTitle(s);
+      if (t) excl.push({ t: t, a: '' });
+    });
+    items.forEach(function (it) {
+      if (it.leido || (has(extras, EXTRA[3]) && !it.leido)) {
+        var t = mainTitle(it.titulo);
+        if (t) excl.push({ t: t, a: it.autor || '' });
+      }
+    });
+    var genres = vals('genero');
+    return {
+      lang: LANG[one('idioma')] || '',
+      ext: one('ext'), epoca: one('epoca'), fama: one('fama'),
+      needSyn: has(extras, EXTRA[0]), needCover: has(extras, EXTRA[1]), shuffle: has(extras, EXTRA[2]),
+      allowCritic: has(genres, 'Ensayo') && !refInfo,
+      excl: excl, seen: {}, pool: [], queries: [],
+      refT: refInfo ? mainTitle(refInfo.titulo) : '',
+      refA: refInfo ? refInfo.autor : ''
+    };
+  }
+
+  function buildQueries(p, refInfo) {
+    if (refInfo) {
+      catTerms(refInfo.cats).forEach(function (c) {
+        p.queries.push({ q: 'subject:"' + c.replace(/"/g, '') + '"', start: 0, done: false, label: c });
+      });
+      return p.queries.length > 0;
+    }
+    var tema = text('tema').replace(/["]/g, ' ').replace(/\s+/g, ' ');
+    var autor = text('autor').replace(/["]/g, ' ').replace(/\s+/g, ' ');
+    var base = (tema ? tema + ' ' : '') + (autor ? 'inauthor:"' + autor + '"' : '');
+    base = base.trim();
+    var genres = vals('genero').slice(0, MAX_GENEROS);
+    if (genres.length) {
+      genres.forEach(function (g) {
+        var cat = GENEROS.filter(function (x) { return x[0] === g; })[0][1];
+        p.queries.push({ q: (base ? base + ' ' : '') + 'subject:"' + cat + '"', start: 0, done: false, label: g });
+      });
+    } else if (base) {
+      p.queries.push({ q: base, start: 0, done: false, label: '' });
+    }
+    return p.queries.length > 0;
+  }
+
+  // ---- Fichas ----
+  function metaLine(b) {
+    var meta = [];
+    if (b.autor) meta.push(String(b.autor));
+    if (b.anio) meta.push(String(b.anio));
+    if (b.paginas) meta.push('~' + b.paginas + ' págs.');
+    return meta.join(' · ');
+  }
+
+  function refreshSaveButtons() {
+    saveBtns.forEach(function (s) {
+      var saved = inList(s.b);
+      s.btn.textContent = saved ? 'En tu lista' : 'Guardar en mi lista';
+      s.btn.disabled = saved;
+    });
+  }
+
+  var panelCount = 0;
+  function ratingOf(b) {
+    var raw = b.nota != null ? b.nota : b.goodreads;
+    var r = Number(raw);
+    return raw != null && isFinite(r) && r >= 1 && r <= 5 ? r : null;
+  }
+  function grLink(b) {
+    var a = el('a', 'link', 'Ver en Goodreads');
+    a.href = 'https://www.goodreads.com/search?q=' + encodeURIComponent((b.titulo || '') + ' ' + (b.autor || ''));
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  }
+  function gbLink(b) {
+    var u = b.enlace ? safeUrl(b.enlace) : '';
+    if (!u) return null;
+    var a = el('a', 'link', 'Ver en Google Books');
+    a.href = u;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  }
+
+  function fichaBase(b, cls) {
+    var art = el('article', 'ficha' + (cls ? ' ' + cls : ''));
+    var main = art;
+    var tapa = b.tapa ? safeUrl(b.tapa) : '';
+    if (tapa) {
+      var head = el('div', 'head');
+      var img = el('img', 'cover');
+      img.src = tapa;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.width = 66;
+      img.height = 99;
+      img.addEventListener('error', function () { img.remove(); });
+      head.appendChild(img);
+      main = el('div', 'head-main');
+      head.appendChild(main);
+      art.appendChild(head);
+    }
+    var h = el('h2');
+    var panel = null;
+    if (b.sinopsis) {
+      panelCount++;
+      var pid = 'sinopsis-' + panelCount;
+      var tb = el('button', 'titlebtn');
+      tb.type = 'button';
+      tb.setAttribute('aria-expanded', 'false');
+      tb.setAttribute('aria-controls', pid);
+      tb.appendChild(el('span', '', String(b.titulo)));
+      tb.appendChild(el('span', 'chev'));
+      h.appendChild(tb);
+      panel = el('div', 'sinopsis');
+      panel.id = pid;
+      panel.hidden = true;
+      panel.appendChild(el('p', '', String(b.sinopsis)));
+      tb.addEventListener('click', function () {
+        var open = tb.getAttribute('aria-expanded') === 'true';
+        tb.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.hidden = open;
+      });
+    } else {
+      h.textContent = String(b.titulo);
+    }
+    main.appendChild(h);
+    var m = metaLine(b);
+    if (m) main.appendChild(el('p', 'meta', m));
+    var tags = el('div', 'tags');
+    if (b.genero) tags.appendChild(el('span', 'tag', String(b.genero)));
+    if (b.leidoEn) tags.appendChild(el('span', 'tag', 'Leído en ' + b.leidoEn));
+    if (b.mia) tags.appendChild(el('span', 'tag', 'Tu nota ' + b.mia + '/5'));
+    if (tags.childNodes.length) main.appendChild(tags);
+    var r = ratingOf(b);
+    if (r !== null) {
+      art.classList.add('has-sticker');
+      var st = el('div', 'sticker');
+      var g = b.fuente === 'google';
+      st.title = g
+        ? 'Promedio de los lectores en Google Books' + (b.votos ? ' (' + b.votos + (b.votos === 1 ? ' voto' : ' votos') + ')' : '') + '. Con pocos votos no es muy representativo.'
+        : 'Valor aproximado cargado de memoria: puede estar desactualizado. Para ver el real, abrí el enlace a Goodreads.';
+      st.appendChild(el('span', 'sticker-star', '★'));
+      st.appendChild(el('b', '', r.toFixed(1).replace('.', ',')));
+      st.appendChild(el('small', '', g ? 'Google Books' : 'Goodreads aprox.'));
+      art.appendChild(st);
+    }
+    if (panel) art.appendChild(panel);
+    if (b.por_que) {
+      var talker = el('div', 'talker');
+      talker.appendChild(el('span', 'talker-h', 'Nota'));
+      talker.appendChild(el('p', '', String(b.por_que)));
+      art.appendChild(talker);
+    }
+    return art;
+  }
+
+  function actionLinks(row, b) {
+    row.appendChild(grLink(b));
+    var g = gbLink(b);
+    if (g) row.appendChild(g);
+  }
+
+  function renderCard(b) {
+    var art = fichaBase(b, '');
+    if (b.sinopsis) synHint.hidden = false;
+    var row = el('div', 'row-actions');
+    var sv = el('button', 'ghost small', 'Guardar en mi lista');
+    sv.type = 'button';
+    sv.addEventListener('click', function () { addBook(b); });
+    row.appendChild(sv);
+    saveBtns.push({ btn: sv, b: b });
+    row.appendChild(simBtn(b));
+    actionLinks(row, b);
+    art.appendChild(row);
+    results.appendChild(art);
+    shown.push(b);
+    refreshSaveButtons();
+  }
+
+  function showNotice(msg, isErr) {
+    notice.textContent = msg;
+    notice.className = 'notice' + (isErr ? ' err' : '');
+    notice.hidden = false;
+  }
+  function clearNotice() { notice.hidden = true; }
+
+  function setRunning(on) {
+    goBtn.disabled = on;
+    moreBtn.disabled = on;
+    stopBtn.hidden = !on;
+  }
+
+  function updateBanner() {
+    var box = document.getElementById('ref-banner');
+    if (!currentRef) { box.hidden = true; return; }
+    document.getElementById('ref-title').textContent = 'Parecidos a «' + currentRef.titulo + '»' + (currentRef.autor ? ' de ' + currentRef.autor : '');
+    box.hidden = false;
+  }
+  function similarTo(b) {
+    selectTab('buscar');
+    if (ctl) return;
+    currentRef = { titulo: clip(b.titulo, 200), autor: clip(b.autor, 200), cats: b.cats || [], exact: true };
+    run(false);
+    document.getElementById('ref-banner').scrollIntoView({ block: 'start' });
+  }
+  function simBtn(b) {
+    var sb = el('button', 'ghost small', 'Algo parecido');
+    sb.type = 'button';
+    sb.addEventListener('click', function () { similarTo(b); });
+    return sb;
+  }
+
+  function resetResults() {
+    synHint.hidden = true;
+    results.textContent = '';
+    shown = [];
+    saveBtns = [];
+    after.hidden = true;
+  }
+
+  async function run(append) {
+    if (ctl) return;
+    clearNotice();
+    if (!append) {
+      resetResults();
+      plan = null;
+      var typed = text('gusto');
+      if (!currentRef && typed) currentRef = { titulo: typed, autor: '', cats: [], exact: false };
+      updateBanner();
+    }
+    var n = parseInt(document.getElementById('cantidad').value, 10) || 5;
+    ctl = new AbortController();
+    setRunning(true);
+    statusEl.textContent = 'Buscando en Google Books...';
+    var cancelled = false;
+    try {
+      if (!plan) {
+        var info = null;
+        if (currentRef) {
+          info = await resolveRef(currentRef, ctl.signal);
+          if (!info || !catTerms(info.cats).length) { currentRef = null; updateBanner(); showNotice(ERRORS.ref, true); return; }
+          currentRef = { titulo: info.titulo, autor: info.autor, cats: info.cats, exact: true };
+          updateBanner();
+        }
+        var p = readPlan(info);
+        if (!buildQueries(p, info)) { showNotice(ERRORS.nocriteria, true); return; }
+        plan = p;
+        if (info && catTerms(info.cats).join('') === 'Fiction') {
+          showNotice('El catálogo clasifica ese libro solo como "ficción" en general, así que los parecidos pueden ser poco afines.', false);
+        }
+      }
+      for (var round = 0; round < 4 && plan.pool.length < n && plan.queries.some(function (q) { return !q.done; }); round++) {
+        await fetchRound(plan, ctl.signal);
+      }
+      var take = plan.pool.splice(0, n);
+      take.forEach(renderCard);
+      if (!take.length) showNotice(append ? ERRORS.nomore : ERRORS.empty, !append);
+    } catch (e) {
+      var code = e && e.code;
+      if (code === 'cancelled') cancelled = true;
+      else showNotice(ERRORS[code] || ERRORS.network, true);
+    } finally {
+      statusEl.textContent = '';
+      setRunning(false);
+      ctl = null;
+      after.hidden = shown.length === 0;
+    }
+    return cancelled;
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    currentRef = null;
+    run(false);
+  });
+  stopBtn.addEventListener('click', function () { if (ctl) ctl.abort(); });
+  moreBtn.addEventListener('click', function () { run(true); });
+  resetBtn.addEventListener('click', function () {
+    if (ctl) ctl.abort();
+    HTMLFormElement.prototype.reset.call(form);
+    currentRef = null;
+    plan = null;
+    updateBanner();
+    resetResults();
+    clearNotice();
+    statusEl.textContent = '';
+  });
+  copyBtn.addEventListener('click', function () {
+    var t = shown.map(function (b) {
+      var bits = [b.autor];
+      if (b.anio) bits.push(b.anio);
+      return b.titulo + ' (' + bits.join(', ') + ')';
+    }).join('\n');
+    var ok = function () { copyBtn.textContent = 'Copiada'; setTimeout(function () { copyBtn.textContent = 'Copiar lista'; }, 1800); };
+    try {
+      navigator.clipboard.writeText(t).then(ok, function () { showNotice('No se pudo copiar. Seleccioná los títulos a mano.', true); });
+    } catch (e) {
+      showNotice('No se pudo copiar. Seleccioná los títulos a mano.', true);
+    }
+  });
+
+  // ---- Mi lista ----
+  function showListNotice(msg, isErr) {
+    listNotice.textContent = msg;
+    listNotice.className = 'notice' + (isErr ? ' err' : '');
+    listNotice.hidden = false;
+  }
+
+  function loadItems() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      var d = raw ? JSON.parse(raw) : null;
+      return d && Array.isArray(d.items) ? d.items : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveItems() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ items: items }));
+      listNotice.hidden = true;
+    } catch (e) {
+      showListNotice('No se pudo guardar en este navegador. Exportá tu lista para no perderla.', true);
+    }
+  }
+  function commit(next) {
+    items = next;
+    renderList();
+    refreshSaveButtons();
+    saveItems();
+  }
+
+  function newId() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  // Campos de un libro que se guardan en la lista (los de una recomendación y los de una importación)
+  function cleanItem(l, i) {
+    var cats = Array.isArray(l.cats) ? l.cats.slice(0, 3).map(function (c) { return clip(c, 80); }) : [];
+    return {
+      id: typeof l.id === 'string' && l.id ? clip(l.id, 40) : newId() + (i || ''),
+      titulo: clip(l.titulo, 200),
+      autor: clip(l.autor, 200),
+      anio: typeof l.anio === 'number' ? l.anio : null,
+      paginas: typeof l.paginas === 'number' ? l.paginas : null,
+      genero: clip(l.genero, 80),
+      por_que: clip(l.por_que, 500),
+      sinopsis: clip(l.sinopsis, 800),
+      nota: ratingOf(l),
+      votos: typeof l.votos === 'number' ? l.votos : 0,
+      fuente: l.fuente === 'google' ? 'google' : '',
+      tapa: l.tapa ? safeUrl(l.tapa) : '',
+      enlace: l.enlace ? safeUrl(l.enlace) : '',
+      cats: cats,
+      leido: l.leido === true,
+      leidoEn: typeof l.leidoEn === 'number' ? l.leidoEn : null,
+      mia: typeof l.mia === 'number' ? l.mia : null,
+      ts: typeof l.ts === 'number' ? l.ts : Date.now() + (i || 0)
+    };
+  }
+
+  function addBook(b) {
+    if (inList(b)) return;
+    var entry = cleanItem(b, 0);
+    entry.id = newId();
+    entry.leido = false;
+    entry.ts = Date.now();
+    commit(items.concat([entry]));
+  }
+  function toggleRead(id) {
+    commit(items.map(function (it) {
+      if (it.id !== id) return it;
+      var c = {};
+      Object.keys(it).forEach(function (k) { c[k] = it[k]; });
+      c.leido = !it.leido;
+      return c;
+    }));
+  }
+  function removeBook(id) {
+    commit(items.filter(function (it) { return it.id !== id; }));
+  }
+
+  function wishCard(it) {
+    var art = fichaBase(it, it.leido ? 'leido' : '');
+    var row = el('div', 'row-actions');
+    var rb = el('button', 'ghost small', it.leido ? 'Volver a pendientes' : 'Marcar como leído');
+    rb.type = 'button';
+    rb.addEventListener('click', function () { toggleRead(it.id); });
+    var qb = el('button', 'ghost small', 'Quitar');
+    qb.type = 'button';
+    var armed = false;
+    qb.addEventListener('click', function () {
+      if (armed) { removeBook(it.id); return; }
+      armed = true;
+      qb.textContent = '¿Quitar de la lista?';
+      setTimeout(function () { armed = false; qb.textContent = 'Quitar'; }, 3500);
+    });
+    row.appendChild(rb);
+    row.appendChild(simBtn(it));
+    row.appendChild(qb);
+    actionLinks(row, it);
+    art.appendChild(row);
+    return art;
+  }
+
+  function renderList() {
+    wishBox.textContent = '';
+    var pend = items.filter(function (i) { return !i.leido; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var read = items.filter(function (i) { return i.leido; }).sort(function (a, b) {
+      return ((b.leidoEn || 0) - (a.leidoEn || 0)) || ((b.ts || 0) - (a.ts || 0));
+    });
+    badge.textContent = String(pend.length);
+    badge.hidden = pend.length === 0;
+    if (read.length) {
+      readHint.textContent = 'Además se excluyen solos los ' + read.length + ' libros que figuran como leídos en Mi lista.';
+      readHint.hidden = false;
+    } else {
+      readHint.hidden = true;
+    }
+    if (!items.length) {
+      var e = el('div', 'empty');
+      e.appendChild(el('p', '', 'Todavía no guardaste ningún libro. Tocá "Guardar en mi lista" en un resultado, agregá uno a mano o importá una lista exportada antes.'));
+      wishBox.appendChild(e);
+      return;
+    }
+    if (pend.length) {
+      wishBox.appendChild(el('p', 'sub', 'Para leer (' + pend.length + ')'));
+      pend.forEach(function (it) { wishBox.appendChild(wishCard(it)); });
+    }
+    if (read.length) {
+      var det = el('details', 'read');
+      det.open = readOpen;
+      det.addEventListener('toggle', function () { readOpen = det.open; });
+      det.appendChild(el('summary', 'sub', 'Ya leídos (' + read.length + ')'));
+      var wrap = el('div', 'read-list');
+      read.forEach(function (it) { wrap.appendChild(wishCard(it)); });
+      det.appendChild(wrap);
+      wishBox.appendChild(det);
+    }
+  }
+
+  addForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = document.getElementById('add-titulo').value.trim();
+    var a = document.getElementById('add-autor').value.trim();
+    if (!t) return;
+    if (inList({ titulo: t, autor: a })) {
+      showListNotice('Ese libro ya está en tu lista.', false);
+      return;
+    }
+    addBook({ titulo: t, autor: a });
+    addForm.reset();
+    addBox.open = false;
+    document.getElementById('add-titulo').blur();
+  });
+
+  // ---- Exportar e importar la lista ----
+  var exportBtn = document.getElementById('export-btn');
+  var importBtn = document.getElementById('import-btn');
+  var importFile = document.getElementById('import-file');
+
+  function copyOf(it) {
+    var c = {};
+    Object.keys(it).forEach(function (k) { c[k] = it[k]; });
+    return c;
+  }
+  function importItems(list) {
+    var have = {};
+    var next = items.slice();
+    next.forEach(function (it) { have[keyOf(it.titulo, it.autor)] = it; });
+    var added = 0;
+    var updated = 0;
+    list.slice(0, 3000).forEach(function (l, i) {
+      if (!l || !l.titulo) return;
+      var c = cleanItem(l, i);
+      var k = keyOf(c.titulo, c.autor);
+      var cur = have[k];
+      if (!cur) {
+        next.push(c);
+        have[k] = c;
+        added++;
+      } else if (c.leido && !cur.leido) {
+        var u = copyOf(cur);
+        u.leido = true;
+        u.leidoEn = c.leidoEn || cur.leidoEn || null;
+        u.mia = c.mia || cur.mia || null;
+        next[next.indexOf(cur)] = u;
+        have[k] = u;
+        updated++;
+      }
+    });
+    commit(next);
+    showListNotice('Importaste ' + added + (added === 1 ? ' libro nuevo' : ' libros nuevos') + (updated ? ' y marcaste ' + updated + ' como leídos' : '') + '.', false);
+  }
+
+  exportBtn.addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify({ version: 1, items: items }, null, 1)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'mis-lecturas.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  importBtn.addEventListener('click', function () { importFile.click(); });
+  importFile.addEventListener('change', function () {
+    var f = importFile.files && importFile.files[0];
+    importFile.value = '';
+    if (!f) return;
+    if (f.size > 3000000) { showListNotice('El archivo es demasiado grande.', true); return; }
+    f.text().then(function (t) {
+      var d = JSON.parse(t);
+      var list = Array.isArray(d) ? d : (d && (d.items || d.libros));
+      if (!Array.isArray(list)) throw new Error('formato');
+      importItems(list);
+    }).catch(function () {
+      showListNotice('No se pudo leer el archivo. Tiene que ser una lista exportada desde esta página.', true);
+    });
+  });
+
+  // ---- Arranque ----
+  items = loadItems();
+  renderList();
+  refreshSaveButtons();
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === STORE) {
+      items = loadItems();
+      renderList();
+      refreshSaveButtons();
+    }
+  });
+})();
+</script>
+</body>
+</html>
