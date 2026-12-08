@@ -454,7 +454,7 @@ details.read[open] > summary { margin-bottom: 10px; }
     <p class="hint" id="list-hint">Tu lista se guarda en este navegador. Si cambiás de dispositivo o borrás los datos del sitio, se pierde: usá "Exportar mi lista" para tener una copia. Tocá el título de un libro para ver su sinopsis.</p>
   </section>
 
-  <p class="foot">Los datos (portada, sinopsis, año, páginas y puntuación) vienen del catálogo público de Google Books y pueden faltar o estar mal cargados; el año y las páginas son los de la edición, no los de la obra original. La puntuación es el promedio de los lectores de Google Books, que suele tener pocos votos: el enlace "Ver en Goodreads" abre la búsqueda en Goodreads. Cada búsqueda se envía a Google. Tu lista queda solo en tu navegador.</p>
+  <p class="foot">Los datos (portada, sinopsis, año, páginas y puntuación) vienen del catálogo público de Google Books (o de Open Library cuando Google agota su límite diario gratuito) y pueden faltar o estar mal cargados; en Google Books el año y las páginas son los de la edición, no los de la obra original. La puntuación es el promedio de los lectores del catálogo, que suele tener pocos votos: el enlace "Ver en Goodreads" abre la búsqueda en Goodreads. Cada búsqueda se envía a Google Books u Open Library. Tu lista queda solo en tu navegador.</p>
 </main>
 
 <script>
@@ -464,11 +464,14 @@ details.read[open] > summary { margin-bottom: 10px; }
 
   // [nombre que ve la persona, categoría del catálogo]
   var GENEROS = [
-    ['Novela', 'Fiction'], ['Cuento', 'Short Stories'], ['Policial o negro', 'Mystery & Detective'],
-    ['Ciencia ficción', 'Science Fiction'], ['Fantasía', 'Fantasy'], ['Terror o gótico', 'Horror'],
-    ['Novela histórica', 'Historical Fiction'], ['Ensayo', 'Essays'], ['Poesía', 'Poetry'], ['Teatro', 'Drama'],
-    ['Memorias o biografía', 'Biography & Autobiography'], ['Crónica periodística', 'Journalism'],
-    ['Novela gráfica', 'Comics & Graphic Novels'], ['Divulgación científica', 'Science'], ['Juvenil', 'Young Adult Fiction']
+    ['Novela', 'Fiction', 'fiction'], ['Cuento', 'Short Stories', 'short stories'],
+    ['Policial o negro', 'Mystery & Detective', 'detective and mystery stories'],
+    ['Ciencia ficción', 'Science Fiction', 'science fiction'], ['Fantasía', 'Fantasy', 'fantasy'],
+    ['Terror o gótico', 'Horror', 'horror'], ['Novela histórica', 'Historical Fiction', 'historical fiction'],
+    ['Ensayo', 'Essays', 'essays'], ['Poesía', 'Poetry', 'poetry'], ['Teatro', 'Drama', 'drama'],
+    ['Memorias o biografía', 'Biography & Autobiography', 'biography'], ['Crónica periodística', 'Journalism', 'journalism'],
+    ['Novela gráfica', 'Comics & Graphic Novels', 'graphic novels'], ['Divulgación científica', 'Science', 'science'],
+    ['Juvenil', 'Young Adult Fiction', 'young adult fiction']
   ];
   var IDIOMAS = ['Español', 'Inglés', 'Cualquiera'];
   var LANG = { 'Español': 'es', 'Inglés': 'en', 'Cualquiera': '' };
@@ -577,7 +580,7 @@ details.read[open] > summary { margin-bottom: 10px; }
     try {
       var x = new URL(String(u).replace(/^http:/, 'https:'));
       var h = x.hostname;
-      if (x.protocol === 'https:' && (/(^|\.)google\.[a-z.]+$/.test(h) || /(^|\.)googleusercontent\.com$/.test(h))) return x.href;
+      if (x.protocol === 'https:' && (/(^|\.)google\.[a-z.]+$/.test(h) || /(^|\.)googleusercontent\.com$/.test(h) || /(^|\.)openlibrary\.org$/.test(h))) return x.href;
     } catch (e) {}
     return '';
   }
@@ -620,38 +623,90 @@ details.read[open] > summary { margin-bottom: 10px; }
 
   var ERRORS = {
     network: 'No se pudo conectar con Google Books. Revisá la conexión y probá de nuevo.',
-    quota: 'Google Books limitó las consultas por ahora. Esperá un minuto y probá de nuevo.',
+    quota: 'Los catálogos gratuitos (Google Books y Open Library) limitaron las consultas por ahora. Esperá unos minutos y probá de nuevo.',
     ref: 'No encontré ese libro en el catálogo, o el catálogo no lo tiene clasificado. Probá con el título y el autor completos.',
     empty: 'No encontré libros con esos filtros. Probá sacar alguno (por ejemplo "solo con portada", la extensión o el año).',
     nomore: 'No hay más resultados con estos filtros.',
+    fallback: 'Google Books alcanzó su límite diario gratuito, así que esta búsqueda usó Open Library: hay menos libros en español, el año es el de la primera publicación y la sinopsis se carga al tocar el título.',
     nocriteria: 'Elegí al menos un género, un tema, un autor o un libro de referencia.'
   };
 
-  // Una consulta al catálogo. Devuelve la lista de volúmenes de esa página.
-  async function gb(q, lang, start, signal) {
-    var url = API + '?q=' + encodeURIComponent(q) + '&printType=books&maxResults=40&startIndex=' + start +
-      (lang ? '&langRestrict=' + lang : '') + '&fields=' + encodeURIComponent(FIELDS);
+  // Pide un JSON con tiempo máximo; 429/403 = cuota agotada
+  async function getJson(url, signal) {
     var lc = new AbortController();
-    var timedOut = false;
     var onAbort = function () { lc.abort(); };
     if (signal) signal.addEventListener('abort', onAbort);
-    var timer = setTimeout(function () { timedOut = true; lc.abort(); }, 20000);
+    var timer = setTimeout(function () { lc.abort(); }, 25000);
     try {
       var resp;
       try {
         resp = await fetch(url, { signal: lc.signal });
       } catch (e) {
-        throw { code: signal && signal.aborted ? 'cancelled' : 'network', timedOut: timedOut };
+        throw { code: signal && signal.aborted ? 'cancelled' : 'network' };
       }
       if (resp.status === 429 || resp.status === 403) throw { code: 'quota' };
       if (!resp.ok) throw { code: 'network' };
-      var d = await resp.json();
-      return Array.isArray(d.items) ? d.items : [];
+      try { return await resp.json(); } catch (e) { throw { code: 'network' }; }
     } finally {
       clearTimeout(timer);
       if (signal) signal.removeEventListener('abort', onAbort);
     }
   }
+
+  // Google Books: una página de volúmenes
+  async function gb(q, lang, start, signal) {
+    var url = API + '?q=' + encodeURIComponent(q) + '&printType=books&maxResults=40&startIndex=' + start +
+      (lang ? '&langRestrict=' + lang : '') + '&fields=' + encodeURIComponent(FIELDS);
+    var d = await getJson(url, signal);
+    return Array.isArray(d.items) ? d.items : [];
+  }
+
+  // Open Library (respaldo sin cuota): una página de obras
+  var OL_FIELDS = 'key,title,author_name,first_publish_year,number_of_pages_median,cover_i,ratings_average,ratings_count,subject';
+  var OL_LANG = { es: 'spa', en: 'eng' };
+  async function olSearch(q, lang, start, signal) {
+    var qq = q + (lang && OL_LANG[lang] ? ' language:' + OL_LANG[lang] : '');
+    var d = await getJson('https://openlibrary.org/search.json?q=' + encodeURIComponent(qq) + '&limit=40&offset=' + start + '&fields=' + OL_FIELDS, signal);
+    return Array.isArray(d.docs) ? d.docs : [];
+  }
+  function toBookOL(x, label) {
+    if (!x || !x.title || !x.author_name || !x.author_name.length || !/^\/works\/OL\d+W$/.test(x.key || '')) return null;
+    var subs = (x.subject || []).map(function (t) { return String(t).toLowerCase(); });
+    var cats = [];
+    GENEROS.forEach(function (g) { if (subs.indexOf(g[2]) !== -1 && cats.indexOf(g[1]) === -1) cats.push(g[1]); });
+    var rating = Number(x.ratings_average);
+    return {
+      gid: '',
+      olkey: x.key,
+      titulo: clip(x.title, 200),
+      autor: clip(x.author_name.slice(0, 2).join(', '), 200),
+      anio: x.first_publish_year > 0 ? x.first_publish_year : null,
+      paginas: x.number_of_pages_median > 0 ? x.number_of_pages_median : null,
+      genero: label || '',
+      sinopsis: '',
+      nota: isFinite(rating) && rating >= 1 && rating <= 5 ? rating : null,
+      votos: x.ratings_count > 0 ? x.ratings_count : 0,
+      fuente: 'openlibrary',
+      tapa: x.cover_i > 0 ? 'https://covers.openlibrary.org/b/id/' + x.cover_i + '-M.jpg' : '',
+      enlace: 'https://openlibrary.org' + x.key,
+      cats: cats
+    };
+  }
+  function olCat(c) {
+    var g = GENEROS.filter(function (x) { return x[1] === c; })[0];
+    return g ? g[2] : String(c).toLowerCase().replace(/&/g, 'and');
+  }
+  function gQuery(spec) {
+    var q = (spec.tema ? spec.tema + ' ' : '') + (spec.autor ? 'inauthor:"' + spec.autor + '" ' : '') + (spec.cat ? 'subject:"' + spec.cat.replace(/"/g, '') + '"' : '');
+    return q.trim();
+  }
+  function oQuery(spec) {
+    var q = (spec.tema ? spec.tema + ' ' : '') + (spec.autor ? 'author:"' + spec.autor + '" ' : '') + (spec.cat ? 'subject:"' + olCat(spec.cat) + '"' : '');
+    return q.trim();
+  }
+  var googleDownUntil = 0; // si Google Books agotó su cuota, se usa Open Library un rato
+  function googleDown() { return Date.now() < googleDownUntil; }
+  function markGoogleDown() { googleDownUntil = Date.now() + 10 * 60 * 1000; }
 
   // ---- Filtros del lado del cliente ----
   var JUNK = /\b(resumen|resumido|gu[ií]a de (lectura|estudio)|an[aá]lisis de|study guide|summary of|sparknotes|cliffsnotes|workbook|cuaderno de|ejercicios|comentario de texto|trivia)\b/i;
@@ -681,7 +736,7 @@ details.read[open] > summary { margin-bottom: 10px; }
     if (JUNK.test(b.titulo)) return false;
     var junkCat = b.cats.some(function (c) { return /study aids/i.test(c) || (!p.allowCritic && /literary criticism/i.test(c)); });
     if (junkCat) return false;
-    if (p.needSyn && b.sinopsis.length < 80) return false;
+    if (p.needSyn && b.fuente === 'google' && b.sinopsis.length < 80) return false;
     if (p.needCover && !b.tapa) return false;
     if (!okExt(b, p.ext) || !okEpoca(b, p.epoca)) return false;
     if (isExcluded(b, p)) return false;
@@ -718,19 +773,21 @@ details.read[open] > summary { margin-bottom: 10px; }
   }
 
   // Una ronda: una página por consulta, filtrada y ordenada, sumada al pozo de candidatos
-  async function fetchRound(p, signal) {
+  async function fetchRoundOnce(p, signal) {
     var active = p.queries.filter(function (q) { return !q.done; });
     if (!active.length) return;
     var res = await Promise.all(active.map(function (q) {
-      return gb(q.q, p.lang, q.start, signal).then(function (vs) { return { q: q, vs: vs }; });
+      var job = p.backend === 'google'
+        ? gb(gQuery(q.spec), p.lang, q.start, signal).then(function (vs) { return vs.map(function (v) { return toBook(v, q.label); }); })
+        : olSearch(oQuery(q.spec), p.lang, q.start, signal).then(function (ds) { return ds.map(function (d) { return toBookOL(d, q.label); }); });
+      return job.then(function (bs) { return { q: q, bs: bs }; });
     }));
     var lists = [];
     res.forEach(function (r) {
       r.q.start += 40;
-      if (r.vs.length < 40) r.q.done = true;
+      if (r.bs.length < 40) r.q.done = true;
       var l = [];
-      r.vs.forEach(function (v) {
-        var b = toBook(v, r.q.label);
+      r.bs.forEach(function (b) {
         if (b && keep(b, p)) { p.seen[mainTitle(b.titulo)] = true; l.push(b); }
       });
       lists.push(l);
@@ -742,6 +799,21 @@ details.read[open] > summary { margin-bottom: 10px; }
     }
     p.pool = p.pool.concat(orderBatch(merged, p));
   }
+  async function fetchRound(p, signal) {
+    try {
+      await fetchRoundOnce(p, signal);
+    } catch (e) {
+      if (e && e.code === 'quota' && p.backend === 'google') {
+        markGoogleDown();
+        p.backend = 'ol';
+        p.fellBack = true;
+        p.queries.forEach(function (q) { q.start = 0; q.done = false; });
+        await fetchRoundOnce(p, signal);
+      } else {
+        throw e;
+      }
+    }
+  }
 
   // Para "algo parecido": busca el libro de referencia y saca sus categorías
   function catTerms(cats) {
@@ -750,19 +822,33 @@ details.read[open] > summary { margin-bottom: 10px; }
       var segs = String(c).split('/').map(function (s) { return s.trim(); }).filter(function (s) { return s && norm(s) !== 'general'; });
       if (segs.length && out.indexOf(segs[segs.length - 1]) === -1) out.push(segs[segs.length - 1]);
     });
-    out.sort(function (a, b) { return (a === 'Fiction' ? 1 : 0) - (b === 'Fiction' ? 1 : 0); });
+    if (out.length > 1) out = out.filter(function (c) { return c !== 'Fiction'; });
     return out.slice(0, 2);
   }
   async function resolveRef(ref, signal) {
     var cats = ref.cats && ref.cats.length ? ref.cats : null;
     if (cats) return { titulo: ref.titulo, autor: ref.autor, cats: cats };
-    var q = ref.exact
-      ? 'intitle:"' + ref.titulo.replace(/"/g, '') + '"' + (ref.autor ? ' inauthor:"' + ref.autor.split(',')[0].replace(/"/g, '') + '"' : '')
-      : ref.titulo;
-    var vs = await gb(q, '', 0, signal);
-    for (var i = 0; i < vs.length; i++) {
-      var b = toBook(vs[i], '');
-      if (b && b.cats.length) return { titulo: b.titulo, autor: b.autor, cats: b.cats };
+    var title = ref.titulo.replace(/"/g, '');
+    var first = ref.autor ? ref.autor.split(',')[0].replace(/"/g, '') : '';
+    if (!googleDown()) {
+      try {
+        var q = ref.exact ? 'intitle:"' + title + '"' + (first ? ' inauthor:"' + first + '"' : '') : ref.titulo;
+        var vs = await gb(q, '', 0, signal);
+        for (var i = 0; i < vs.length; i++) {
+          var b = toBook(vs[i], '');
+          if (b && b.cats.length) return { titulo: b.titulo, autor: b.autor, cats: b.cats };
+        }
+        return null;
+      } catch (e) {
+        if (!(e && e.code === 'quota')) throw e;
+        markGoogleDown();
+      }
+    }
+    var oq = ref.exact ? 'title:"' + title + '"' + (first ? ' author:"' + first + '"' : '') : ref.titulo;
+    var ds = await olSearch(oq, '', 0, signal);
+    for (var j = 0; j < ds.length; j++) {
+      var o = toBookOL(ds[j], '');
+      if (o && o.cats.length) return { titulo: o.titulo, autor: o.autor, cats: o.cats };
     }
     return null;
   }
@@ -787,6 +873,7 @@ details.read[open] > summary { margin-bottom: 10px; }
       needSyn: has(extras, EXTRA[0]), needCover: has(extras, EXTRA[1]), shuffle: has(extras, EXTRA[2]),
       allowCritic: has(genres, 'Ensayo') && !refInfo,
       excl: excl, seen: {}, pool: [], queries: [],
+      backend: googleDown() ? 'ol' : 'google', fellBack: googleDown(),
       refT: refInfo ? mainTitle(refInfo.titulo) : '',
       refA: refInfo ? refInfo.autor : ''
     };
@@ -795,22 +882,20 @@ details.read[open] > summary { margin-bottom: 10px; }
   function buildQueries(p, refInfo) {
     if (refInfo) {
       catTerms(refInfo.cats).forEach(function (c) {
-        p.queries.push({ q: 'subject:"' + c.replace(/"/g, '') + '"', start: 0, done: false, label: c });
+        p.queries.push({ spec: { cat: c, tema: '', autor: '' }, start: 0, done: false, label: c });
       });
       return p.queries.length > 0;
     }
     var tema = text('tema').replace(/["]/g, ' ').replace(/\s+/g, ' ');
     var autor = text('autor').replace(/["]/g, ' ').replace(/\s+/g, ' ');
-    var base = (tema ? tema + ' ' : '') + (autor ? 'inauthor:"' + autor + '"' : '');
-    base = base.trim();
     var genres = vals('genero').slice(0, MAX_GENEROS);
     if (genres.length) {
       genres.forEach(function (g) {
         var cat = GENEROS.filter(function (x) { return x[0] === g; })[0][1];
-        p.queries.push({ q: (base ? base + ' ' : '') + 'subject:"' + cat + '"', start: 0, done: false, label: g });
+        p.queries.push({ spec: { cat: cat, tema: tema, autor: autor }, start: 0, done: false, label: g });
       });
-    } else if (base) {
-      p.queries.push({ q: base, start: 0, done: false, label: '' });
+    } else if (tema || autor) {
+      p.queries.push({ spec: { cat: '', tema: tema, autor: autor }, start: 0, done: false, label: '' });
     }
     return p.queries.length > 0;
   }
@@ -848,7 +933,7 @@ details.read[open] > summary { margin-bottom: 10px; }
   function gbLink(b) {
     var u = b.enlace ? safeUrl(b.enlace) : '';
     if (!u) return null;
-    var a = el('a', 'link', 'Ver en Google Books');
+    var a = el('a', 'link', b.fuente === 'openlibrary' ? 'Ver en Open Library' : 'Ver en Google Books');
     a.href = u;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -875,7 +960,7 @@ details.read[open] > summary { margin-bottom: 10px; }
     }
     var h = el('h2');
     var panel = null;
-    if (b.sinopsis) {
+    if (b.sinopsis || b.olkey) {
       panelCount++;
       var pid = 'sinopsis-' + panelCount;
       var tb = el('button', 'titlebtn');
@@ -888,11 +973,25 @@ details.read[open] > summary { margin-bottom: 10px; }
       panel = el('div', 'sinopsis');
       panel.id = pid;
       panel.hidden = true;
-      panel.appendChild(el('p', '', String(b.sinopsis)));
+      var ptxt = el('p', '', String(b.sinopsis || ''));
+      panel.appendChild(ptxt);
+      var loading = false;
       tb.addEventListener('click', function () {
         var open = tb.getAttribute('aria-expanded') === 'true';
         tb.setAttribute('aria-expanded', open ? 'false' : 'true');
         panel.hidden = open;
+        if (!open && !b.sinopsis && b.olkey && !loading) {
+          loading = true;
+          ptxt.textContent = 'Buscando la sinopsis...';
+          getJson('https://openlibrary.org' + b.olkey + '.json', null).then(function (w) {
+            var d = w && w.description;
+            var t = synopsis(d && typeof d === 'object' ? d.value : d);
+            b.sinopsis = t;
+            ptxt.textContent = t || 'El catálogo no tiene sinopsis de este libro.';
+            if (!t) loading = false;
+            else if (inList(b)) { /* se guarda al agregar a la lista */ }
+          }).catch(function () { ptxt.textContent = 'No se pudo cargar la sinopsis. Probá de nuevo.'; loading = false; });
+        }
       });
     } else {
       h.textContent = String(b.titulo);
@@ -909,13 +1008,13 @@ details.read[open] > summary { margin-bottom: 10px; }
     if (r !== null) {
       art.classList.add('has-sticker');
       var st = el('div', 'sticker');
-      var g = b.fuente === 'google';
-      st.title = g
-        ? 'Promedio de los lectores en Google Books' + (b.votos ? ' (' + b.votos + (b.votos === 1 ? ' voto' : ' votos') + ')' : '') + '. Con pocos votos no es muy representativo.'
+      var srcName = b.fuente === 'google' ? 'Google Books' : b.fuente === 'openlibrary' ? 'Open Library' : '';
+      st.title = srcName
+        ? 'Promedio de los lectores en ' + srcName + (b.votos ? ' (' + b.votos + (b.votos === 1 ? ' voto' : ' votos') + ')' : '') + '. Con pocos votos no es muy representativo.'
         : 'Valor aproximado cargado de memoria: puede estar desactualizado. Para ver el real, abrí el enlace a Goodreads.';
       st.appendChild(el('span', 'sticker-star', '★'));
       st.appendChild(el('b', '', r.toFixed(1).replace('.', ',')));
-      st.appendChild(el('small', '', g ? 'Google Books' : 'Goodreads aprox.'));
+      st.appendChild(el('small', '', srcName || 'Goodreads aprox.'));
       art.appendChild(st);
     }
     if (panel) art.appendChild(panel);
@@ -936,7 +1035,7 @@ details.read[open] > summary { margin-bottom: 10px; }
 
   function renderCard(b) {
     var art = fichaBase(b, '');
-    if (b.sinopsis) synHint.hidden = false;
+    if (b.sinopsis || b.olkey) synHint.hidden = false;
     var row = el('div', 'row-actions');
     var sv = el('button', 'ghost small', 'Guardar en mi lista');
     sv.type = 'button';
@@ -1029,6 +1128,7 @@ details.read[open] > summary { margin-bottom: 10px; }
       var take = plan.pool.splice(0, n);
       take.forEach(renderCard);
       if (!take.length) showNotice(append ? ERRORS.nomore : ERRORS.empty, !append);
+      else if (plan.fellBack && plan.backend === 'ol') showNotice(ERRORS.fallback, false);
     } catch (e) {
       var code = e && e.code;
       if (code === 'cancelled') cancelled = true;
@@ -1120,7 +1220,8 @@ details.read[open] > summary { margin-bottom: 10px; }
       sinopsis: clip(l.sinopsis, 800),
       nota: ratingOf(l),
       votos: typeof l.votos === 'number' ? l.votos : 0,
-      fuente: l.fuente === 'google' ? 'google' : '',
+      fuente: l.fuente === 'google' || l.fuente === 'openlibrary' ? l.fuente : '',
+      olkey: /^\/works\/OL\d+W$/.test(l.olkey || '') ? l.olkey : '',
       tapa: l.tapa ? safeUrl(l.tapa) : '',
       enlace: l.enlace ? safeUrl(l.enlace) : '',
       cats: cats,
